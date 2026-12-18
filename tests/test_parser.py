@@ -1,4 +1,6 @@
-from regexcursion.parser import Chars, Concat, Star, Union
+import pytest
+
+from regexcursion.parser import Chars, Concat, RegexSyntaxError, Star, Union, parse
 
 
 def test_equal_trees() -> None:
@@ -26,3 +28,18 @@ def test_different_groups() -> None:
     concatbc = Concat(b, c)
     concat2 = Concat(a, concatbc)
     assert concat1 != concat2
+
+
+def test_single_character() -> None:
+    a = Chars(frozenset("a"))
+    assert parse("a") == a
+
+
+def test_special_character_error() -> None:
+    with pytest.raises(RegexSyntaxError):
+        parse("*")
+
+
+def test_unread_characters_error() -> None:
+    with pytest.raises(RegexSyntaxError):
+        parse("a)")
