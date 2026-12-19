@@ -66,3 +66,28 @@ def test_union_of_char_and_empty() -> None:
 
 def test_union_of_empty_and_char() -> None:
     assert parse("|a") == Union(Empty(), a)
+
+
+def test_star() -> None:
+    assert parse("a*") == Star(a)
+
+
+def test_plus() -> None:
+    assert parse("a+") == Concat(a, Star(a))
+
+
+def test_question_mark() -> None:
+    assert parse("a?") == Union(a, Empty())
+
+
+def test_concat_of_char_and_star() -> None:
+    assert parse("ab*") == Concat(a, Star(b))
+
+
+def test_union_of_concat_and_star() -> None:
+    assert parse("ab|c*") == Union(Concat(a, b), Star(c))
+
+
+def test_two_stars() -> None:
+    with pytest.raises(RegexSyntaxError):
+        parse("a**")

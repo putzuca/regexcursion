@@ -94,17 +94,37 @@ class _Parser:
         else:
             return Chars(frozenset(self.advance()))
 
+    def repetition(self) -> RegexNode:
+        """Read an atom and then look at the next character:
+        - if '*' is found, return a Star of the atom
+        - if '+' is found, return the tree related to 'aa*'
+        - if '?' is found, return the tree related to 'a|'
+        - if any other character is found, return the atom as it is."""
+        node = self.atom()
+        match self.peek():
+            case "*":
+                self.advance()
+                return Star(node)
+            case "+":
+                self.advance()
+                return Concat(node, Star(node))
+            case "?":
+                self.advance()
+                return Union(node, Empty())
+            case _:
+                return node
+
     def sequence(self) -> RegexNode:
         """Read zero or more characters.
 
         Stop if the next character is '|' or ')' or the end of the pattern.
 
-        Return an Empty, the single character read or a Concat."""
+        Return an Empty, the single piece read or a Concat."""
         if self.peek() in [None, "|", ")"]:
             return Empty()
-        left = self.atom()
+        left = self.repetition()
         while self.peek() not in [None, "|", ")"]:
-            right = self.atom()
+            right = self.repetition()
             left = Concat(left, right)
         return left
 
