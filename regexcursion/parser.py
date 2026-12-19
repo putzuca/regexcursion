@@ -108,11 +108,22 @@ class _Parser:
             left = Concat(left, right)
         return left
 
+    def alternation(self) -> RegexNode:
+        """Read one or more sequences separated by '|'.
+
+        Return the node of the only sequence read or a Union."""
+        left = self.sequence()
+        while self.peek() == "|":
+            self.advance()
+            right = self.sequence()
+            left = Union(left, right)
+        return left
+
 
 def parse(pattern: str) -> RegexNode:
     """Transform a pattern into its syntax tree or raise a RegexSyntaxError."""
     parser = _Parser(pattern)
-    node = parser.sequence()
+    node = parser.alternation()
     if parser.peek() is not None:
         raise RegexSyntaxError
     else:

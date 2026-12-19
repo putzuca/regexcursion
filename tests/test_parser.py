@@ -10,36 +10,23 @@ from regexcursion.parser import (
     parse,
 )
 
+a = Chars(frozenset("a"))
+b = Chars(frozenset("b"))
+c = Chars(frozenset("c"))
+
 
 def test_equal_trees() -> None:
     a1 = Chars(frozenset("a"))
     b1 = Chars(frozenset("b"))
     c1 = Chars(frozenset("c"))
-    star1 = Star(c1)
-    concat1 = Concat(a1, b1)
-    tree1 = Union(concat1, star1)
-    a2 = Chars(frozenset("a"))
-    b2 = Chars(frozenset("b"))
-    c2 = Chars(frozenset("c"))
-    star2 = Star(c2)
-    concat2 = Concat(a2, b2)
-    tree2 = Union(concat2, star2)
-    assert tree1 == tree2
+    assert Union(Concat(a, b), Star(c)) == Union(Concat(a1, b1), Star(c1))
 
 
 def test_different_groups() -> None:
-    a = Chars(frozenset("a"))
-    b = Chars(frozenset("b"))
-    c = Chars(frozenset("c"))
-    concatab = Concat(a, b)
-    concat1 = Concat(concatab, c)
-    concatbc = Concat(b, c)
-    concat2 = Concat(a, concatbc)
-    assert concat1 != concat2
+    assert Concat(Concat(a, b), c) != Concat(a, Concat(b, c))
 
 
 def test_single_character() -> None:
-    a = Chars(frozenset("a"))
     assert parse("a") == a
 
 
@@ -54,17 +41,28 @@ def test_unread_characters_error() -> None:
 
 
 def test_concat_two_characters() -> None:
-    ab = Concat(Chars(frozenset("a")), Chars(frozenset("b")))
-    assert parse("ab") == ab
+    assert parse("ab") == Concat(a, b)
 
 
 def test_concat_three_characters() -> None:
-    abc = Concat(
-        Concat(Chars(frozenset("a")), Chars(frozenset("b"))), Chars(frozenset("c"))
-    )
-    assert parse("abc") == abc
+    assert parse("abc") == Concat(Concat(a, b), c)
 
 
 def test_empty() -> None:
-    e = Empty()
-    assert parse("") == e
+    assert parse("") == Empty()
+
+
+def test_union_of_concat_and_char() -> None:
+    assert parse("ab|c") == Union(Concat(a, b), c)
+
+
+def test_union_of_three_chars() -> None:
+    assert parse("a|b|c") == Union(Union(a, b), c)
+
+
+def test_union_of_char_and_empty() -> None:
+    assert parse("a|") == Union(a, Empty())
+
+
+def test_union_of_empty_and_char() -> None:
+    assert parse("|a") == Union(Empty(), a)
