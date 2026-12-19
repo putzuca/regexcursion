@@ -1,6 +1,7 @@
 import pytest
 
 from regexcursion.parser import (
+    DOT_CHARS,
     Chars,
     Concat,
     Empty,
@@ -112,3 +113,38 @@ def test_empty_group() -> None:
 def test_error_group() -> None:
     with pytest.raises(RegexSyntaxError):
         parse("(a")
+
+
+def test_only_dot() -> None:
+    assert parse(".") == Chars(frozenset(DOT_CHARS))
+
+
+def test_star_of_dot() -> None:
+    assert parse(".*") == Star(Chars(frozenset(DOT_CHARS)))
+
+
+def test_escape_star() -> None:
+    assert parse(r"\*") == Chars(frozenset("*"))
+
+
+def test_escape_dot() -> None:
+    assert parse(r"a\.b") == Concat(Concat(a, Chars(frozenset("."))), b)
+
+
+def test_double_escape_raw() -> None:
+    assert parse(r"\\") == Chars(frozenset("\\"))
+
+
+def test_trailing_backslash_error() -> None:
+    with pytest.raises(RegexSyntaxError):
+        parse("\\")
+
+
+def test_escape_alphanum() -> None:
+    with pytest.raises(RegexSyntaxError):
+        parse(r"\d")
+
+
+def test_dotchars() -> None:
+    assert len(DOT_CHARS) == 127
+    assert chr(10) not in DOT_CHARS

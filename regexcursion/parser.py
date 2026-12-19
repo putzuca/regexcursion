@@ -15,6 +15,8 @@ SPECIAL_CHARS = [
     "$",
 ]
 
+DOT_CHARS = [chr(i) for i in range(128) if i != 10]
+
 
 class RegexNode:
     """Parent class for all the nodes."""
@@ -85,10 +87,13 @@ class _Parser:
         """Read the next character and return the related node.
         If the next character is "(" call
         alternation and return the related node.
+        If the next character is "\\" and the next character is a special one, return it in its normal form.
+        If the next character is ".", return all the ASCII characters except '\\n'.
 
         Raise a RegexSyntaxError with special characters,
         unless a "(" is opening an alternation, if the pattern
-        has ended or if it was empty."""
+        has ended or was empty, if after a '\\' there is a letter,
+        a digit or nothing."""
         if self.peek() == "(":
             self.advance()
             node = self.alternation()
@@ -96,6 +101,18 @@ class _Parser:
                 raise RegexSyntaxError
             self.advance()
             return node
+        elif self.peek() == "\\":
+            self.advance()
+            match self.peek():
+                case None:
+                    raise RegexSyntaxError
+                case n if n.isalnum():
+                    raise RegexSyntaxError
+                case _:
+                    return Chars(frozenset(self.advance()))
+        elif self.peek() == ".":
+            self.advance()
+            return Chars(frozenset(DOT_CHARS))
         elif self.peek() in SPECIAL_CHARS or self.peek() is None:
             raise RegexSyntaxError
         else:
