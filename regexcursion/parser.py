@@ -81,20 +81,38 @@ class _Parser:
         self.cursor += 1
         return self.pattern[c]
 
-    def atom(self) -> Chars:
+    def atom(self) -> RegexNode:
         """Read the next character and return the related node.
 
-        Raise a RegexSyntaxError with special characters or if the pattern has ended"""
-        if self.peek() in SPECIAL_CHARS or self.peek() is None:
+        Return Empty if the pattern has ended or was empty.
+
+        Raise a RegexSyntaxError with special characters."""
+        if self.peek() in SPECIAL_CHARS:
             raise RegexSyntaxError
+        elif self.peek() is None:
+            return Empty()
         else:
             return Chars(frozenset(self.advance()))
+
+    def sequence(self) -> RegexNode:
+        """Read zero or more characters.
+
+        Stop if the next character is '|' or ')' or the end of the pattern.
+
+        Return an Empty, the single character read or a Concat."""
+        if self.peek() in [None, "|", ")"]:
+            return Empty()
+        left = self.atom()
+        while self.peek() not in [None, "|", ")"]:
+            right = self.atom()
+            left = Concat(left, right)
+        return left
 
 
 def parse(pattern: str) -> RegexNode:
     """Transform a pattern into its syntax tree or raise a RegexSyntaxError."""
     parser = _Parser(pattern)
-    node = parser.atom()
+    node = parser.sequence()
     if parser.peek() is not None:
         raise RegexSyntaxError
     else:
