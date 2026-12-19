@@ -83,14 +83,21 @@ class _Parser:
 
     def atom(self) -> RegexNode:
         """Read the next character and return the related node.
+        If the next character is "(" call
+        alternation and return the related node.
 
-        Return Empty if the pattern has ended or was empty.
-
-        Raise a RegexSyntaxError with special characters."""
-        if self.peek() in SPECIAL_CHARS:
+        Raise a RegexSyntaxError with special characters,
+        unless a "(" is opening an alternation, if the pattern
+        has ended or if it was empty."""
+        if self.peek() == "(":
+            self.advance()
+            node = self.alternation()
+            if self.peek() != ")":
+                raise RegexSyntaxError
+            self.advance()
+            return node
+        elif self.peek() in SPECIAL_CHARS or self.peek() is None:
             raise RegexSyntaxError
-        elif self.peek() is None:
-            return Empty()
         else:
             return Chars(frozenset(self.advance()))
 

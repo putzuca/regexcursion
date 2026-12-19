@@ -91,3 +91,24 @@ def test_union_of_concat_and_star() -> None:
 def test_two_stars() -> None:
     with pytest.raises(RegexSyntaxError):
         parse("a**")
+
+
+def test_group_of_union() -> None:
+    assert parse("(a|b)*c") == Concat(Star(Union(a, b)), c)
+
+
+def test_group_of_one() -> None:
+    assert parse("((a))") == a
+
+
+def test_modify_group() -> None:
+    assert parse("a(bc)") == Concat(a, Concat(b, c))
+
+
+def test_empty_group() -> None:
+    assert parse("()") == Empty()
+
+
+def test_error_group() -> None:
+    with pytest.raises(RegexSyntaxError):
+        parse("(a")
