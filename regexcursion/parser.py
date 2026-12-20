@@ -88,10 +88,11 @@ class _Parser:
         Return the resultant node.
 
         Raise a RegexSyntaxError if the group ends without ')'"""
+        pos = self.cursor
         self.advance()
         node = self.alternation()
         if self.peek() != ")":
-            raise RegexSyntaxError
+            raise RegexSyntaxError(f"Unclosed '(' at position {pos}")
         self.advance()
         return node
 
@@ -99,12 +100,13 @@ class _Parser:
         """Return the special character following an escape in its normal form.
 
         Raise a RegexSyntaxError if the character is alphanumeric or None"""
+        pos = self.cursor
         self.advance()
         match self.peek():
             case None:
-                raise RegexSyntaxError
+                raise RegexSyntaxError(f"Nothing after '\\' at position {pos}")
             case n if n.isalnum():
-                raise RegexSyntaxError
+                raise RegexSyntaxError(f"Unsupported escape at position {pos}")
             case _:
                 return Chars(frozenset(self.advance()))
 
@@ -121,9 +123,16 @@ class _Parser:
                 self.advance()
                 return Chars(frozenset(DOT_CHARS))
             case special if special in SPECIAL_CHARS:
-                raise RegexSyntaxError
+                if special in ["*", "+", "?"]:
+                    raise RegexSyntaxError(
+                        f"Unexpected quantifier '{special}' at position {self.cursor}"
+                    )
+                else:
+                    raise RegexSyntaxError(
+                        f"Unsupported syntax '{special}' at position {self.cursor}"
+                    )
             case None:
-                raise RegexSyntaxError
+                raise RegexSyntaxError("Unexpected end of pattern")
             case _:
                 return Chars(frozenset(self.advance()))
 
@@ -175,9 +184,12 @@ class _Parser:
 
 def parse(pattern: str) -> RegexNode:
     """Transform a pattern into its syntax tree or raise a RegexSyntaxError."""
+    if not pattern.isascii():
+        raise RegexSyntaxError("Non-ASCII")
     parser = _Parser(pattern)
     node = parser.alternation()
+    pos = parser.cursor
     if parser.peek() is not None:
-        raise RegexSyntaxError
+        raise RegexSyntaxError(f"Unmatched ')' at position {pos}")
     else:
         return node

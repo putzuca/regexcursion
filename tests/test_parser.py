@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from regexcursion.parser import (
@@ -34,11 +36,6 @@ def test_single_character() -> None:
 def test_special_character_error() -> None:
     with pytest.raises(RegexSyntaxError):
         parse("*")
-
-
-def test_unread_characters_error() -> None:
-    with pytest.raises(RegexSyntaxError):
-        parse("a)")
 
 
 def test_concat_two_characters() -> None:
@@ -89,11 +86,6 @@ def test_union_of_concat_and_star() -> None:
     assert parse("ab|c*") == Union(Concat(a, b), Star(c))
 
 
-def test_two_stars() -> None:
-    with pytest.raises(RegexSyntaxError):
-        parse("a**")
-
-
 def test_group_of_union() -> None:
     assert parse("(a|b)*c") == Concat(Star(Union(a, b)), c)
 
@@ -108,11 +100,6 @@ def test_modify_group() -> None:
 
 def test_empty_group() -> None:
     assert parse("()") == Empty()
-
-
-def test_error_group() -> None:
-    with pytest.raises(RegexSyntaxError):
-        parse("(a")
 
 
 def test_only_dot() -> None:
@@ -135,16 +122,43 @@ def test_double_escape_raw() -> None:
     assert parse(r"\\") == Chars(frozenset("\\"))
 
 
-def test_trailing_backslash_error() -> None:
-    with pytest.raises(RegexSyntaxError):
-        parse("\\")
-
-
-def test_escape_alphanum() -> None:
-    with pytest.raises(RegexSyntaxError):
-        parse(r"\d")
-
-
 def test_dotchars() -> None:
     assert len(DOT_CHARS) == 127
     assert chr(10) not in DOT_CHARS
+
+
+def test_group_error() -> None:
+    with pytest.raises(RegexSyntaxError, match=re.escape("Unclosed '(' at position 1")):
+        parse("b(a")
+
+
+def test_unread_characters_error() -> None:
+    with pytest.raises(RegexSyntaxError, match="Unmatched"):
+        parse("a)")
+
+
+def test_trailing_backslash_error() -> None:
+    with pytest.raises(RegexSyntaxError, match="Nothing after"):
+        parse("a\\")
+
+
+def test_escape_alphanum() -> None:
+    with pytest.raises(RegexSyntaxError, match="Unsupported escape"):
+        parse(r"\d")
+
+
+def test_two_stars() -> None:
+    with pytest.raises(
+        RegexSyntaxError, match=re.escape("Unexpected quantifier '*' at position 2")
+    ):
+        parse("a**")
+
+
+def test_syntax_not_supported() -> None:
+    with pytest.raises(RegexSyntaxError, match="Unsupported syntax"):
+        parse("^a")
+
+
+def test_non_ascii() -> None:
+    with pytest.raises(RegexSyntaxError, match="Non-ASCII"):
+        parse("è")
