@@ -83,40 +83,49 @@ class _Parser:
         self.cursor += 1
         return self.pattern[c]
 
-    def atom(self) -> RegexNode:
-        """Read the next character and return the related node.
-        If the next character is "(" call
-        alternation and return the related node.
-        If the next character is "\\" and the next character is a special one, return it in its normal form.
-        If the next character is ".", return all the ASCII characters except '\\n'.
+    def group(self) -> RegexNode:
+        """Group between parentheses and call alternation.
+        Return the resultant node.
 
-        Raise a RegexSyntaxError with special characters,
-        unless a "(" is opening an alternation, if the pattern
-        has ended or was empty, if after a '\\' there is a letter,
-        a digit or nothing."""
-        if self.peek() == "(":
-            self.advance()
-            node = self.alternation()
-            if self.peek() != ")":
-                raise RegexSyntaxError
-            self.advance()
-            return node
-        elif self.peek() == "\\":
-            self.advance()
-            match self.peek():
-                case None:
-                    raise RegexSyntaxError
-                case n if n.isalnum():
-                    raise RegexSyntaxError
-                case _:
-                    return Chars(frozenset(self.advance()))
-        elif self.peek() == ".":
-            self.advance()
-            return Chars(frozenset(DOT_CHARS))
-        elif self.peek() in SPECIAL_CHARS or self.peek() is None:
+        Raise a RegexSyntaxError if the group ends without ')'"""
+        self.advance()
+        node = self.alternation()
+        if self.peek() != ")":
             raise RegexSyntaxError
-        else:
-            return Chars(frozenset(self.advance()))
+        self.advance()
+        return node
+
+    def escape(self) -> RegexNode:
+        """Return the special character following an escape in its normal form.
+
+        Raise a RegexSyntaxError if the character is alphanumeric or None"""
+        self.advance()
+        match self.peek():
+            case None:
+                raise RegexSyntaxError
+            case n if n.isalnum():
+                raise RegexSyntaxError
+            case _:
+                return Chars(frozenset(self.advance()))
+
+    def atom(self) -> RegexNode:
+        """Read an atom and return the related node.
+
+        Raise a RegexSyntaxError if the next character cannot start an atom."""
+        match self.peek():
+            case "(":
+                return self.group()
+            case "\\":
+                return self.escape()
+            case ".":
+                self.advance()
+                return Chars(frozenset(DOT_CHARS))
+            case special if special in SPECIAL_CHARS:
+                raise RegexSyntaxError
+            case None:
+                raise RegexSyntaxError
+            case _:
+                return Chars(frozenset(self.advance()))
 
     def repetition(self) -> RegexNode:
         """Read an atom and then look at the next character:
