@@ -1,5 +1,9 @@
 from regexcursion.nfa import (
     NFA,
+    build_nfa,
+)
+from regexcursion.parser import (
+    parse,
 )
 
 a = frozenset("a")
@@ -68,3 +72,99 @@ def test_accepts_ac() -> None:
 
 def test_accepts_aab() -> None:
     assert ab_or_c_star.accepts("aab") is False
+
+
+def test_a() -> None:
+    assert build_nfa(parse("a")).accepts("a") is True
+
+
+def test_empty() -> None:
+    assert build_nfa(parse("")).accepts("") is True
+
+
+def test_a_empty_error() -> None:
+    assert build_nfa(parse("a")).accepts("") is False
+
+
+def test_a_aa_error() -> None:
+    assert build_nfa(parse("a")).accepts("aa") is False
+
+
+def test_empty_a_error() -> None:
+    assert build_nfa(parse("")).accepts("a") is False
+
+
+def test_concat() -> None:
+    assert build_nfa(parse("ab")).accepts("ab") is True
+
+
+def test_concat_a_error() -> None:
+    assert build_nfa(parse("ab")).accepts("a") is False
+
+
+def test_concat_ba_error() -> None:
+    assert build_nfa(parse("ab")).accepts("ba") is False
+
+
+def test_union_a() -> None:
+    assert build_nfa(parse("a|b")).accepts("a") is True
+
+
+def test_union_b() -> None:
+    assert build_nfa(parse("a|b")).accepts("b") is True
+
+
+def test_union_ab_error() -> None:
+    assert build_nfa(parse("a|b")).accepts("ba") is False
+
+
+def test_star_a_empty() -> None:
+    assert build_nfa(parse("a*")).accepts("") is True
+
+
+def test_star_a_a() -> None:
+    assert build_nfa(parse("a*")).accepts("a") is True
+
+
+def test_star_a_aaa() -> None:
+    assert build_nfa(parse("a*")).accepts("aaa") is True
+
+
+def test_star_a_b_error() -> None:
+    assert build_nfa(parse("a*")).accepts("b") is False
+
+
+def test_ab_or_c_star_ab() -> None:
+    assert build_nfa(parse("ab|c*")).accepts("ab") is True
+
+
+def test_ab_or_c_star_cc() -> None:
+    assert build_nfa(parse("ab|c*")).accepts("cc") is True
+
+
+def test_ab_or_c_star_ac_error() -> None:
+    assert build_nfa(parse("ab|c*")).accepts("ac") is False
+
+
+def test_epsilon_cycle_empty() -> None:
+    assert build_nfa(parse("(a*)*")).accepts("") is True
+
+
+def test_epsilon_cycle_aa() -> None:
+    assert build_nfa(parse("(a*)*")).accepts("aa") is True
+
+
+def test_epsilon_cycle_b_error() -> None:
+    assert build_nfa(parse("(a*)*")).accepts("b") is False
+
+
+def test_ab_or_c_star_states() -> None:
+    assert len(build_nfa(parse("ab|c*")).transitions) == 10
+
+
+def test_ab_or_c_star_arrows() -> None:
+    nfa = build_nfa(parse("ab|c*"))
+    total = 0
+    for value in nfa.transitions.values():
+        total += len(value)
+    assert total == 12
