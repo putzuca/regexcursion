@@ -16,6 +16,7 @@ SPECIAL_CHARS = [
 ]
 
 DOT_CHARS = [chr(i) for i in range(128) if i != 10]
+ALPHABET = [chr(i) for i in range(128)]
 
 
 class RegexNode:

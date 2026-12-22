@@ -36,5 +36,6 @@ def test_nfa_matches_re() -> None:
                 diff.append((pattern, string))
     assert diff == []
 
+
 def test_len_strings() -> None:
     assert len(STRINGS) == 585
