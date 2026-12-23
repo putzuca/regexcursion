@@ -12,6 +12,15 @@ class DFA:
     accepting: frozenset[int]
     transitions: dict[int, dict[str, int]]
 
+    def accepts(self, text: str) -> bool:
+        """Return True if the whole text leads to an accepting state."""
+        state = self.start
+        for char in text:
+            if char not in self.transitions[state]:
+                return False
+            state = self.transitions[state][char]
+        return state in self.accepting
+
 
 def build_dfa(nfa: NFA) -> DFA:
     """Receive a NFA and return its DFA"""
@@ -28,7 +37,7 @@ def build_dfa(nfa: NFA) -> DFA:
             if expanded not in numbers:
                 numbers[expanded] = len(numbers)
                 to_visit.append(expanded)
-            transitions[num][char]= numbers[expanded]
+            transitions[num][char] = numbers[expanded]
     accepting = set()
     for nfa_states, num in numbers.items():
         if nfa.accept in nfa_states:

@@ -1,6 +1,6 @@
-from regexcursion.dfa import build_dfa, DFA
+from regexcursion.dfa import DFA, build_dfa
+from regexcursion.nfa import build_nfa
 from regexcursion.parser import ALPHABET, parse
-from regexcursion.nfa import build_nfa, NFA
 
 ab_or_c_star = DFA(
     start=0,
@@ -26,6 +26,38 @@ def test_moves_all_valid() -> None:
     for i in ab_or_c_star.transitions:
         for char in ALPHABET:
             assert ab_or_c_star.transitions[i][char] in ab_or_c_star.transitions
+
+
+def test_accepts_empty() -> None:
+    assert ab_or_c_star.accepts("")
+
+
+def test_accepts_ab() -> None:
+    assert ab_or_c_star.accepts("ab")
+
+
+def test_accepts_c() -> None:
+    assert ab_or_c_star.accepts("c")
+
+
+def test_accepts_cc() -> None:
+    assert ab_or_c_star.accepts("cc")
+
+
+def test_accepts_a() -> None:
+    assert not ab_or_c_star.accepts("a")
+
+
+def test_accepts_ac() -> None:
+    assert not ab_or_c_star.accepts("ac")
+
+
+def test_accepts_aab() -> None:
+    assert not ab_or_c_star.accepts("aab")
+
+
+def test_accepts_non_ascii() -> None:
+    assert not ab_or_c_star.accepts("è")
 
 
 def test_build_ab_or_c_star_states() -> None:

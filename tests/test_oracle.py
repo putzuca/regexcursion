@@ -1,5 +1,6 @@
 import re
 
+from regexcursion.dfa import build_dfa
 from regexcursion.nfa import build_nfa
 from regexcursion.parser import parse
 
@@ -32,7 +33,17 @@ def test_nfa_matches_re() -> None:
     for pattern in PATTERNS:
         nfa = build_nfa(parse(pattern))
         for string in STRINGS:
-            if nfa.accepts(string) is not bool(re.fullmatch(pattern, string, re.ASCII)):
+            if nfa.accepts(string) != bool(re.fullmatch(pattern, string, re.ASCII)):
+                diff.append((pattern, string))
+    assert diff == []
+
+
+def test_dfa_matches_re() -> None:
+    diff = []
+    for pattern in PATTERNS:
+        dfa = build_dfa(build_nfa(parse(pattern)))
+        for string in STRINGS:
+            if dfa.accepts(string) != bool(re.fullmatch(pattern, string, re.ASCII)):
                 diff.append((pattern, string))
     assert diff == []
 
