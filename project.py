@@ -30,7 +30,7 @@ def main() -> None:
 
 
 def trace(dfa: DFA, text: str) -> tuple[bool, list[Step]]:
-    """Scan a DFA and stop when a step leads to the sink. Return: True, if the scan was complete; the list of steps"""
+    """Scan a DFA and stop when a step leads to the sink. Return: True, if the scan was complete and the text is accepted; the list of steps"""
     steps: list[Step] = []
     state = dfa.start
     for char in text:
