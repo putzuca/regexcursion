@@ -1,6 +1,7 @@
 import re
 
 from regexcursion.dfa import build_dfa
+from regexcursion.minimize import minimize
 from regexcursion.nfa import build_nfa
 from regexcursion.parser import parse
 
@@ -44,6 +45,17 @@ def test_dfa_matches_re() -> None:
         dfa = build_dfa(build_nfa(parse(pattern)))
         for string in STRINGS:
             if dfa.accepts(string) != bool(re.fullmatch(pattern, string, re.ASCII)):
+                diff.append((pattern, string))
+    assert diff == []
+
+
+def test_min_dfa_matches_re() -> None:
+    diff = []
+    for pattern in PATTERNS:
+        dfa = build_dfa(build_nfa(parse(pattern)))
+        min_dfa = minimize(dfa)
+        for string in STRINGS:
+            if min_dfa.accepts(string) != bool(re.fullmatch(pattern, string, re.ASCII)):
                 diff.append((pattern, string))
     assert diff == []
 

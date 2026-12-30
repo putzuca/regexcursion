@@ -1,5 +1,5 @@
 from regexcursion.dfa import build_dfa
-from regexcursion.minimize import initial_groups, refine
+from regexcursion.minimize import initial_groups, minimize, refine
 from regexcursion.nfa import build_nfa
 from regexcursion.parser import parse
 
@@ -54,3 +54,27 @@ def test_third_refine_A_without_F() -> None:
 
 def test_third_refine_num_groups() -> None:
     assert len(set(fourth_groups.values())) == 4
+
+
+def test_minimize_first_dfa() -> None:
+    assert len(dfa.transitions) == 6
+    assert len(minimize(dfa).transitions) == 4
+    assert len(minimize(minimize(dfa)).transitions) == 4
+
+
+def test_minimize_second_dfa() -> None:
+    dfa = build_dfa(build_nfa(parse("(a|b)*c")))
+    assert len(dfa.transitions) == 5
+    assert len(minimize(dfa).transitions) == 3
+
+
+def test_minimize_third_dfa() -> None:
+    dfa = build_dfa(build_nfa(parse("a*")))
+    assert len(dfa.transitions) == 3
+    assert len(minimize(dfa).transitions) == 2
+
+
+def test_minimize_fourth_dfa() -> None:
+    dfa = build_dfa(build_nfa(parse("ab|c*")))
+    assert len(dfa.transitions) == 5
+    assert len(minimize(dfa).transitions) == 5

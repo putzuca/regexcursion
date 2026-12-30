@@ -26,3 +26,27 @@ def refine(dfa: DFA, groups: dict[int, int]) -> dict[int, int]:
             keys[key] = len(keys)
         new_groups[state] = keys[key]
     return new_groups
+
+
+def minimize(dfa: DFA) -> DFA:
+    """Accept a DFA and return its minimized version"""
+    groups: dict[int, int] = initial_groups(dfa)
+    transitions: dict[int, dict[str, int]] = {}
+
+    accepting = set()
+    while True:
+        refined_groups = refine(dfa, groups)
+        if len(set(refined_groups.values())) == len(set(groups.values())):
+            break
+        groups = refined_groups
+    start = groups[dfa.start]
+    for state, group in groups.items():
+        if state in dfa.accepting:
+            accepting.add(group)
+    for state in dfa.transitions:
+        group = groups[state]
+        if group not in transitions:
+            transitions[group] = {}
+            for char in ALPHABET:
+                transitions[group][char] = groups[dfa.transitions[state][char]]
+    return DFA(start, frozenset(accepting), transitions)
