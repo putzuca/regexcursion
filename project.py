@@ -1,9 +1,11 @@
+import argparse
+import sys
 from dataclasses import dataclass
 
 from regexcursion.dfa import DFA, build_dfa
 from regexcursion.minimize import minimize
 from regexcursion.nfa import build_nfa
-from regexcursion.parser import parse
+from regexcursion.parser import RegexSyntaxError, parse
 
 
 @dataclass(frozen=True)
@@ -13,7 +15,18 @@ class Step:
     next_state: int | None
 
 
-def main() -> None: ...
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Compile a regex into a finite-state machine and trace a text through it"
+    )
+    parser.add_argument("pattern", help="the regular expression")
+    parser.add_argument("text", help="the text to be checked")
+    args = parser.parse_args()
+    try:
+        dfa = compile_regex(args.pattern)
+    except RegexSyntaxError as error:
+        sys.exit(f"Invalid regex: {error}")
+    print(format_trace(*trace(dfa, args.text)))
 
 
 def trace(dfa: DFA, text: str) -> tuple[bool, list[Step]]:
