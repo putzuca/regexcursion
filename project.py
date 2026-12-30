@@ -32,6 +32,23 @@ def trace(dfa: DFA, text: str) -> tuple[bool, list[Step]]:
     return (state in dfa.accepting, steps)
 
 
+def format_trace(accepted: bool, steps: list[Step]) -> str:
+    """Return a string with the result and the steps of trace"""
+    rows: list[str] = []
+    for step in steps:
+        if step.next_state is None:
+            rows.append(f"  {step.state} --{step.char!r}--> stuck")
+        else:
+            rows.append(f"  {step.state} --{step.char!r}--> {step.next_state}")
+    if accepted:
+        rows.append("ACCEPTED")
+    elif len(steps) > 0 and steps[-1].next_state is None:
+        rows.append(f"REJECTED: stuck at {steps[-1].char!r}, position {len(steps) - 1}")
+    else:
+        rows.append("REJECTED: the text ended in a non-accepting state")
+    return "\n".join(rows)
+
+
 def compile_regex(pattern: str) -> DFA:
     """Receive a pattern and return a minimized DFA"""
     tree = parse(pattern)
