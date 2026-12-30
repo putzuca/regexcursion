@@ -142,3 +142,13 @@ def test_build_a_star_128_moves() -> None:
     dfa = build_dfa(build_nfa(parse("a*")))
     for i in dfa.transitions:
         assert len(dfa.transitions[i]) == 128
+
+
+def test_is_sink() -> None:
+    dfa = build_dfa(build_nfa(parse("a(b|c)*d")))
+    assert dfa.is_sink(dfa.transitions[dfa.start]["z"])
+
+
+def test_is_not_sink() -> None:
+    dfa = build_dfa(build_nfa(parse("a(b|c)*d")))
+    assert not dfa.is_sink(dfa.start)

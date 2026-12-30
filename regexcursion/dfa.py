@@ -21,6 +21,16 @@ class DFA:
             state = self.transitions[state][char]
         return state in self.accepting
 
+    def is_sink(self, state: int) -> bool:
+        """Check if the state received is a sink"""
+        if state in self.accepting:
+            return False
+        else:
+            for char in ALPHABET:
+                if self.transitions[state][char] != state:
+                    return False
+            return True
+
 
 def build_dfa(nfa: NFA) -> DFA:
     """Receive a NFA and return its DFA"""
