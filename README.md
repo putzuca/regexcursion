@@ -65,19 +65,37 @@ regex → syntax tree → NFA → DFA → minimal DFA → trace
 ## Project structure
 
 - `project.py`: the command-line interface and the three functions `compile_regex`, `trace`, and `format_trace`.
+
 - `regexcursion/parser.py`: the parser, the node classes of the syntax tree, and `RegexSyntaxError`, raised for invalid patterns.
+
 - `regexcursion/nfa.py`: the `NFA` class, its simulation, and Thompson's construction.
+
 - `regexcursion/dfa.py`: the `DFA` class, its simulation, and the subset construction.
+
 - `regexcursion/minimize.py`: Moore's algorithm, which minimizes the DFA.
+
 - `test_project.py`: the tests of the `project.py` functions.
+
 - `tests/`: the tests for each module, plus a comparison of the NFA, DFA and minimal DFA with `re.fullmatch` on 28 regexes and 585 texts.
+
+## Design choices
+
+- **`+` and `?` have no node class of their own.** The parser rewrites them with existing nodes: `a+` becomes `aa*`, and `a?` becomes a choice between `a` and the empty string. This keeps Thompson's construction to five cases. The price is a larger NFA, because `a+` builds `a` twice, but the minimal DFA is the same either way.
+
+- **The trace stops as soon as the text can no longer be accepted.** The DFA has a sink, a non-accepting state it can never leave: going on would only add moves from the sink to itself. By stopping there, the program shows exactly which character caused the rejection, and at which position. The remaining characters are not read, but they couldn't change the result.
+
+- **`re.fullmatch` is the reference for the tests.** Handwritten tests cover what it can't check: the shape of the tree, the error messages, the number of states. For matching, writing 16,380 expected results by hand would have been unmanageable, and my own misunderstandings could have ended up in both the code and the tests, so each automaton is compared with `re.fullmatch` instead. I still chose the regexes and texts myself, so some cases may be uncovered: property-based tests with Hypothesis are planned.
 
 ## Limitations
 
 - **Supported syntax:** literal characters, `|`, `*`, `+`, `?`, `.`, parentheses, and escaped punctuation such as `\.` or `\*`.
+
 - **Not supported:** character classes (`[a-z]`), escapes such as `\d` or `\n`, anchors (`^`, `$`), counted repetition (`{2,3}`), lazy and possessive quantifiers, special groups (`(?:...)`), and backreferences. They raise an error that shows the position.
+
 - **Whole text only:** like `re.fullmatch`, it checks the entire text. It doesn't search inside it or capture groups.
+
 - **ASCII only:** non-ASCII patterns raise an error, and non-ASCII characters in the text are rejected.
+
 - **Very long patterns:** about 1,000 characters, or a couple of hundred nested parentheses, exceed Python's recursion limit.
 
 ## Acknowledgements
