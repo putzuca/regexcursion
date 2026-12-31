@@ -71,3 +71,19 @@ regex → syntax tree → NFA → DFA → minimal DFA → trace
 - `regexcursion/minimize.py`: Moore's algorithm, which minimizes the DFA.
 - `test_project.py`: the tests of the `project.py` functions.
 - `tests/`: the tests for each module, plus a comparison of the NFA, DFA and minimal DFA with `re.fullmatch` on 28 regexes and 585 texts.
+
+## Limitations
+
+- **Supported syntax:** literal characters, `|`, `*`, `+`, `?`, `.`, parentheses, and escaped punctuation such as `\.` or `\*`.
+- **Not supported:** character classes (`[a-z]`), escapes such as `\d` or `\n`, anchors (`^`, `$`), counted repetition (`{2,3}`), lazy and possessive quantifiers, special groups (`(?:...)`), and backreferences. They raise an error that shows the position.
+- **Whole text only:** like `re.fullmatch`, it checks the entire text. It doesn't search inside it or capture groups.
+- **ASCII only:** non-ASCII patterns raise an error, and non-ASCII characters in the text are rejected.
+- **Very long patterns:** about 1,000 characters, or a couple of hundred nested parentheses, exceed Python's recursion limit.
+
+## Acknowledgements
+
+This is my final project for [CS50P](https://cs50.harvard.edu/python/), Harvard's Introduction to Programming with Python.
+
+The idea builds on my Computer Architecture and Digital Systems Design course at Uninettuno University, where I studied finite-state machines and state reduction, the same problem as DFA minimization. The other techniques come from outside both courses: recursive descent parsing, Thompson's construction, the subset construction, and Moore's minimization algorithm.
+
+I used Claude and Gemini to discuss the design, explain the theory, plan the steps, review the code and tests, and help write this README. I wrote all the code and tests myself.
