@@ -45,3 +45,19 @@ pytest
 On Windows, use `python` instead of `python3` and activate the environment with `.venv\Scripts\activate`.
 
 Tested with Python 3.14.
+
+## How it works
+
+```text
+regex → syntax tree → NFA → DFA → minimal DFA → trace
+```
+
+1. **Syntax tree**. The parser turns the regex into a tree that shows which operators it contains and what each one applies to: in `a|bc*`, for example, `*` applies only to `c`.
+
+2. **NFA**. Thompson's construction turns the tree into a nondeterministic finite automaton, which can be in several states at once. It accepts a text if one of them is the accepting state when the text ends.
+
+3. **DFA**. The subset construction turns each set of states the NFA can be in at once into a single state of a deterministic finite automaton, which is therefore always in exactly one state.
+
+4. **Minimal DFA**. Moore's algorithm finds equivalent states, those that give the same result whatever is read next, and merges them. The new DFA accepts the same texts with as few states as possible.
+
+5. **Trace**. The text is read one character at a time and every move is recorded. The trace stops early if nothing that follows could make the text accepted; otherwise, the result depends on the state in which the text ends.
