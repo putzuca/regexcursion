@@ -61,3 +61,13 @@ regex → syntax tree → NFA → DFA → minimal DFA → trace
 4. **Minimal DFA**. Moore's algorithm finds equivalent states, those that give the same result whatever is read next, and merges them. The new DFA accepts the same texts with as few states as possible.
 
 5. **Trace**. The text is read one character at a time and every move is recorded. The trace stops early if nothing that follows could make the text accepted; otherwise, the result depends on the state in which the text ends.
+
+## Project structure
+
+- `project.py`: the command-line interface and the three functions `compile_regex`, `trace`, and `format_trace`.
+- `regexcursion/parser.py`: the parser, the node classes of the syntax tree, and `RegexSyntaxError`, raised for invalid patterns.
+- `regexcursion/nfa.py`: the `NFA` class, its simulation, and Thompson's construction.
+- `regexcursion/dfa.py`: the `DFA` class, its simulation, and the subset construction.
+- `regexcursion/minimize.py`: Moore's algorithm, which minimizes the DFA.
+- `test_project.py`: the tests of the `project.py` functions.
+- `tests/`: the tests for each module, plus a comparison of the NFA, DFA and minimal DFA with `re.fullmatch` on 28 regexes and 585 texts.
